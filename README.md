@@ -176,6 +176,14 @@ npm run build        # vendor assets + rebuild CSS
 
 Docker always runs `npm ci` and rebuilds the assets from `package-lock.json`. The checked-in copies are only a convenience for running the app without Docker; they cannot mask an npm update in a Docker build. Run `npm ci && npm run build` locally after pulling npm changes.
 
+After `npm ci`, enable the repository's Git hooks once per clone:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+The pre-commit hook runs `npm run css:build` when the commit touches CSS sources, templates, application JavaScript, the npm manifests, or `app/static/css/app.css`. Stage the intended changes in those files and set aside any unrelated changes there before committing. If the hook rebuilds the bundle, run `git add app/static/css/app.css` and retry the commit.
+
 ## Dependency updates and CI
 
 [Dependabot](.github/dependabot.yml) opens weekly version-update PRs for `uv`, npm (app and browser tests), Docker, Docker Compose and GitHub Actions. Routine releases wait at least 7 days (21 for Python/npm major releases); cooldown does not delay security PRs. There is no auto-merge. Upgrade PostgreSQL major versions separately with a data migration plan.
