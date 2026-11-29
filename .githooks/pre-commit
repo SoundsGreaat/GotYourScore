@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+# Match the CSS sources and the directories Tailwind scans in src/input.css.
+css_output=app/static/css/app.css
+set -- app/static/css/src app/templates app/static/js package.json package-lock.json "$css_output"
+
+staged=$(git diff --cached --name-only -- "$@")
+[ -n "$staged" ] || exit 0
+
+# The build reads the working tree, so its inputs must match the commit.
+unstaged=$(git diff --name-only -- "$@")
+untracked=$(git ls-files --others --exclude-standard -- "$@")
+if [ -n "$unstaged$untracked" ]; then
+    printf '%s\n' 'CSS build files have changes outside this commit.' \
+        'Stage the intended changes or set the other changes aside, then retry.' >&2
+    exit 1
+fi
+
+if ! npm run css:build; then
+    printf '%s\n' 'CSS build failed. Make sure you have run npm ci, then retry.' >&2
+    exit 1
+fi
+
+if ! git ls-files --error-unmatch -- "$css_output" >/dev/null 2>&1 ||
+    ! git diff --quiet -- "$css_output"; then
+    printf '%s\n' "CSS was rebuilt. Run git add $css_output and retry the commit." >&2
+    exit 1
+fi
