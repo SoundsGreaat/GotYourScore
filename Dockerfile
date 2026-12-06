@@ -20,9 +20,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# The pinned Debian base predates the zlib security update (CVE-2026-85091).
+# Apply available updates to the pinned Debian runtime base.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
+    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Lockfile-first layer: dependency install only reruns when uv.lock changes.
