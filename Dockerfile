@@ -9,7 +9,7 @@ COPY app/templates ./app/templates
 COPY app/static ./app/static
 RUN npm run build
 
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
@@ -20,9 +20,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# The pinned Debian base predates the zlib security update (CVE-2026-85091).
+# Apply available updates to the pinned Debian runtime base.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
+    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Lockfile-first layer: dependency install only reruns when uv.lock changes.
