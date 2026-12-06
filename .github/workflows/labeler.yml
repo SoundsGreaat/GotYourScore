@@ -13,6 +13,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       # Label PRs from forks using the trusted config; do not check out PR code.
-      - uses: actions/labeler@e418da8824fe5e9edfa64aae6cd5648b895283c4 # upstream with additive label updates
+      - uses: actions/labeler@2bdfe93ad8ed32d42c3f0622d8c65d4c841a77ec # upstream with additive label updates
         with:
           sync-labels: false
